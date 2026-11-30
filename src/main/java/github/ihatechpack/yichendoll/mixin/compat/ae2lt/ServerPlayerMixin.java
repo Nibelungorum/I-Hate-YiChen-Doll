@@ -43,8 +43,8 @@ public abstract class ServerPlayerMixin implements CelestweaveBypass.DeathState 
         CelestweaveBypass.duringDeath((ServerPlayer) (Object) this, source, () -> original.call(source));
     }
 
-    @WrapOperation(method = "die", at = @At(value = "INVOKE",
-            target = "Lnet/neoforged/neoforge/common/CommonHooks;onLivingDeath(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/damagesource/DamageSource;)Z"))
+    @WrapOperation(method = "die", at = @At(remap = false, value = "INVOKE",
+            target = "Lnet/minecraftforge/common/ForgeHooks;onLivingDeath(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/damagesource/DamageSource;)Z"))
     private boolean yichendoll$deathDecision(LivingEntity entity, DamageSource source, Operation<Boolean> original) {
         boolean canceled = original.call(entity, source);
         yichendoll$deathAccepted = !canceled;

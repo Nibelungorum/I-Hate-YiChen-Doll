@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "ihateyichendoll",
+  "key": {
+    "A": {
+      "tag": "minecraft:wool"
+    },
+    "B": {
+      "tag": "minecraft:planks"
+    },
+    "C": {
+      "tag": "minecraft:flowers"
+    },
+    "E": {
+      "tag": "minecraft:flowers"
+    }
+  },
+  "pattern": [
+    "EAE",
+    "ABA",
+    "CAC"
+  ],
+  "result": {
+    "item": "ihateyichendoll:budai_see_u"
+  },
+  "show_notification": true
+}

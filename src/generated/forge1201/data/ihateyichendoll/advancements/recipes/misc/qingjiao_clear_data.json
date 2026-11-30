@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_qingjiao": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "ihateyichendoll:qingjiao"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "ihateyichendoll:qingjiao_clear_data"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_qingjiao",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "ihateyichendoll:qingjiao_clear_data"
+    ]
+  },
+  "sends_telemetry_event": false
+}

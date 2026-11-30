@@ -2,7 +2,9 @@
 allprojects {
     afterEvaluate {
         sourceSets.main.java.srcDir 'tests/gametest'
-        dependencies.add('localRuntime', 'curse.maven:curios-309927:6529130')
-        runs.gameTestServer.systemProperty 'neoforge.enabledGameTestNamespaces', 'minecraft'
+        sourceSets.main.resources.srcDir 'tests/gametest-resources'
+        if (!providers.gradleProperty('withoutOptionalIntegrations').isPresent()) sourceSets.main.java.srcDir 'tests/forge-ae'
+        dependencies.add('modRuntimeOnly', 'maven.modrinth:curios:IPQlZkz1')
+        legacyForge.runs.gameTestServer.systemProperty 'forge.enabledGameTestNamespaces', 'ihateyichendoll'
     }
 }

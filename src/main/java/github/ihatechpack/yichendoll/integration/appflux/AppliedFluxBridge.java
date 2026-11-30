@@ -1,7 +1,7 @@
 package github.ihatechpack.yichendoll.integration.appflux;
 
 import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.fml.ModList;
+import net.minecraftforge.fml.ModList;
 
 /** Only the AE2 loaded adapter passes native storage and statistics through this optional boundary. */
 public interface AppliedFluxBridge {

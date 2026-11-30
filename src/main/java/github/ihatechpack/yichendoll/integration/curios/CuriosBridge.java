@@ -2,7 +2,6 @@ package github.ihatechpack.yichendoll.integration.curios;
 
 import github.ihatechpack.yichendoll.api.doll.EquippedDoll;
 import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 
 import java.util.Map;
 import java.util.List;
@@ -17,7 +16,6 @@ public interface CuriosBridge {
 
     default void commonSetup() {}
 
-    default void registerCapabilities(RegisterCapabilitiesEvent event) {}
 
     /** Client prediction only; the server uses DollRuntime's cached slot membership. */
     default List<ItemStack> activeStacks(LivingEntity entity, String dollId) {

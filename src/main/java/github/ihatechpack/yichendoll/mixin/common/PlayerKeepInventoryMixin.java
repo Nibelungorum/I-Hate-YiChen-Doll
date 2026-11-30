@@ -8,7 +8,7 @@ import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(Player.class)
 public abstract class PlayerKeepInventoryMixin {
-    @ModifyExpressionValue(method = {"dropEquipment", "getBaseExperienceReward"},
+    @ModifyExpressionValue(method = {"dropEquipment", "getExperienceReward"},
             at = @At(value = "INVOKE", target = DollKeepInventory.RULE_READ), require = 2)
     private boolean yichendoll$keepDeathLoot(boolean original) {
         return original || DollKeepInventory.protectedDeath((Player) (Object) this);

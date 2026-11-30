@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_cnansz": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "ihateyichendoll:cnansz"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "ihateyichendoll:cnansz_clear_data"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_cnansz",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "ihateyichendoll:cnansz_clear_data"
+    ]
+  },
+  "sends_telemetry_event": false
+}

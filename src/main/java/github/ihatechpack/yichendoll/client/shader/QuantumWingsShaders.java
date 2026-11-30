@@ -4,14 +4,14 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import github.ihatechpack.yichendoll.Res;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.neoforge.client.event.RegisterMaterialAtlasesEvent;
-import net.neoforged.neoforge.client.event.RegisterShadersEvent;
+import net.minecraftforge.client.event.RegisterShadersEvent;
 
 import java.io.IOException;
+import net.minecraft.world.inventory.InventoryMenu;
 
 /** Registers the quantum shader used by the wing overlay. */
 public final class QuantumWingsShaders {
-    static final ResourceLocation STAR_ATLAS = Res.rl("textures/atlas/quantum_wings.png");
+    static final ResourceLocation STAR_ATLAS = InventoryMenu.BLOCK_ATLAS;
 
     private static ShaderInstance shader;
     private static ShaderInstance baseShader;
@@ -24,10 +24,6 @@ public final class QuantumWingsShaders {
 
     static ShaderInstance baseShader() {
         return baseShader;
-    }
-
-    public static void registerAtlas(RegisterMaterialAtlasesEvent event) {
-        event.register(STAR_ATLAS, Res.rl("quantum_wings"));
     }
 
     public static void registerShaders(RegisterShadersEvent event) {

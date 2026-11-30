@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_suifengyao": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "ihateyichendoll:suifengyao"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "ihateyichendoll:suifengyao_clear_data"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_suifengyao",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "ihateyichendoll:suifengyao_clear_data"
+    ]
+  },
+  "sends_telemetry_event": false
+}

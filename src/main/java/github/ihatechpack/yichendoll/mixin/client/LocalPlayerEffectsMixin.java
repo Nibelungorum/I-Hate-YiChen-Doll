@@ -5,13 +5,11 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import github.ihatechpack.yichendoll.client.PortalVisualState;
 import github.ihatechpack.yichendoll.common.doll.DollEffectProtection;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.core.Holder;
 import net.minecraft.world.effect.MobEffect;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 
 @Mixin(LocalPlayer.class)
 public abstract class LocalPlayerEffectsMixin implements PortalVisualState.Access {
@@ -20,16 +18,16 @@ public abstract class LocalPlayerEffectsMixin implements PortalVisualState.Acces
     @Override
     public PortalVisualState yichendoll$portalVisualState() { return yichendoll$portalVisuals; }
 
-    @Inject(method = "handleConfusionTransitionEffect", at = @At("HEAD"))
-    private void yichendoll$trackPortal(boolean useConfusion, CallbackInfo ci) {
-        var player = (LocalPlayer) (Object) this;
-        yichendoll$portalVisuals.tick(useConfusion && player.portalProcess != null
-                && player.portalProcess.isInsidePortalThisTick());
+    @ModifyExpressionValue(method = "handleNetherPortalClient",
+            at = @At(value = "FIELD", target = "Lnet/minecraft/client/player/LocalPlayer;isInsidePortal:Z", ordinal = 0))
+    private boolean yichendoll$trackPortal(boolean inside) {
+        yichendoll$portalVisuals.tick(inside);
+        return inside;
     }
 
     @WrapOperation(method = {"aiStep", "canStartSprinting"}, at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/client/player/LocalPlayer;hasEffect(Lnet/minecraft/core/Holder;)Z"))
-    private boolean yichendoll$allowSprint(LocalPlayer player, Holder<MobEffect> effect, Operation<Boolean> original) {
+            target = "Lnet/minecraft/client/player/LocalPlayer;hasEffect(Lnet/minecraft/world/effect/MobEffect;)Z"))
+    private boolean yichendoll$allowSprint(LocalPlayer player, MobEffect effect, Operation<Boolean> original) {
         return original.call(player, effect) && !DollEffectProtection.ignores(player, effect);
     }
 }

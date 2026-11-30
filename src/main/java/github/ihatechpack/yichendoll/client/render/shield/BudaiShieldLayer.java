@@ -15,8 +15,7 @@ import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.client.ClientHooks;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.minecraftforge.client.event.EntityRenderersEvent;
 
 /** Draws only Budai's animated outer energy layer; no armor or reactor geometry. */
 public final class BudaiShieldLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
@@ -50,10 +49,10 @@ public final class BudaiShieldLayer extends RenderLayer<AbstractClientPlayer, Pl
         }
         if (!visible) return;
 
-        ClientHooks.copyModelProperties(this.getParentModel(), this.model);
+        this.getParentModel().copyPropertiesTo(this.model);
         BudaiShieldShaders.updateUniforms(player, partialTicks);
         VertexConsumer consumer = buffers.getBuffer(BudaiShieldRenderTypes.ENERGY);
         this.model.renderToBuffer(pose, consumer, light,
-                LivingEntityRenderer.getOverlayCoords(player, 0.0F), 0xFFFFFFFF);
+                LivingEntityRenderer.getOverlayCoords(player, 0.0F), 1, 1, 1, 1);
     }
 }

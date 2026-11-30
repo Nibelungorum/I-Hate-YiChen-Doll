@@ -7,8 +7,8 @@ import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.world.inventory.InventoryMenu;
-import net.neoforged.neoforge.client.event.RegisterShadersEvent;
-import net.neoforged.neoforge.client.event.TextureAtlasStitchedEvent;
+import net.minecraftforge.client.event.RegisterShadersEvent;
+import net.minecraftforge.client.event.TextureStitchEvent;
 
 import java.io.IOException;
 
@@ -53,7 +53,7 @@ public final class CosmicWingsShaders {
         }
     }
 
-    public static void onAtlasStitched(TextureAtlasStitchedEvent event) {
+    public static void onAtlasStitched(TextureStitchEvent.Post event) {
         if (!event.getAtlas().location().equals(InventoryMenu.BLOCK_ATLAS)) return;
         for (int i = 0; i < COSMIC_SPRITE_COUNT; i++) {
             TextureAtlasSprite sprite = event.getAtlas().getSprite(Res.rl("misc/cosmic/cosmic_" + i));

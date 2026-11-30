@@ -2,7 +2,7 @@ package github.ihatechpack.yichendoll.integration.ae2;
 
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.fml.ModList;
+import net.minecraftforge.fml.ModList;
 
 /** Never links AE2 classes in a common item, tooltip or event signature. */
 public interface AE2Bridge {

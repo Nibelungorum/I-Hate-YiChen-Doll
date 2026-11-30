@@ -28,7 +28,7 @@ public class DollItemRenderer<T extends LivingEntity, M extends EntityModel<T> &
             var head = inventory.getCurios().get("head");
             if (head == null || !head.isVisible()) return ItemStack.EMPTY;
             for (int i = 0; i < head.getStacks().getSlots(); i++) {
-                if (!inventory.isSlotActive("head", i) || i >= head.getRenders().size()
+                if (i >= head.getRenders().size()
                         || !head.getRenders().get(i)) continue;
                 ItemStack stack = head.getCosmeticStacks().getStackInSlot(i);
                 if (stack.isEmpty()) stack = head.getStacks().getStackInSlot(i);

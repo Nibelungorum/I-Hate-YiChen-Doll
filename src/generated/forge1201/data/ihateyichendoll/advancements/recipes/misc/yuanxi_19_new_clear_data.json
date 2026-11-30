@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "ihateyichendoll:yuanxi_19_new_clear_data"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_yuanxi_19_new": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "ihateyichendoll:yuanxi_19_new"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_yuanxi_19_new",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "ihateyichendoll:yuanxi_19_new_clear_data"
+    ]
+  },
+  "sends_telemetry_event": false
+}

@@ -13,6 +13,7 @@ import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.block.Block;
 import java.util.List;
+import net.minecraft.world.level.Level;
 
 public class ItemDoll extends BlockItem {
 
@@ -26,7 +27,7 @@ public class ItemDoll extends BlockItem {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
+    public void appendHoverText(ItemStack stack, Level context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
         super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
         ((BlockDoll) this.getBlock()).get_doll().appendHoverText(tooltipComponents);
         DollTooltips.append(stack, tooltipComponents);

@@ -19,9 +19,8 @@ import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.util.FastColor;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.minecraftforge.client.event.EntityRenderersEvent;
 
 /** Renders the cosmic wings independently of armor or flight state. */
 public final class CosmicWingsLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
@@ -86,20 +85,18 @@ public final class CosmicWingsLayer extends RenderLayer<AbstractClientPlayer, Pl
         long time = player.level().getGameTime();
         double pulse = Math.sin(time / 10.0D) * 0.5D + 0.5D;
         double pulseMagnitude = pulse * pulse * pulse * pulse * pulse * pulse;
-        int glowColor = FastColor.ARGB32.color((int) (pulseMagnitude * 0.5D * 255),
-                (themeColor >> 16) & 0xFF, (themeColor >> 8) & 0xFF, themeColor & 0xFF);
 
         pose.pushPose();
         VertexConsumer base = buffers.getBuffer(CosmicWingsRenderTypes.BASE);
-        int baseColor = 0xFF000000 | themeColor;
-        body.render(pose, base, light, OverlayTexture.NO_OVERLAY, baseColor);
+        float r = red / 255f, g = green / 255f, b = blue / 255f;
+        body.render(pose, base, light, OverlayTexture.NO_OVERLAY, r, g, b, 1);
 
         VertexConsumer cosmic = CosmicWingsShaders.wingMask.wrap(
                 buffers.getBuffer(CosmicWingsRenderTypes.COSMIC));
-        body.render(pose, cosmic, light, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
+        body.render(pose, cosmic, light, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
 
         VertexConsumer glow = buffers.getBuffer(CosmicWingsRenderTypes.GLOW);
-        body.render(pose, glow, light, OverlayTexture.NO_OVERLAY, glowColor);
+        body.render(pose, glow, light, OverlayTexture.NO_OVERLAY, r, g, b, (float) (pulseMagnitude * 0.5));
         pose.popPose();
     }
 }

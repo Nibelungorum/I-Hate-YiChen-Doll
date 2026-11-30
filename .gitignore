@@ -24,5 +24,7 @@ runs
 run-data
 
 repo
-src/generated
+src/generated/*
+!src/generated/forge1201/
+src/generated/forge1201/.cache/
 docs/*

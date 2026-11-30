@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(ServerPlayer.class)
 public abstract class ServerPlayerKeepInventoryMixin {
     @Inject(method = "die", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/server/level/ServerPlayer;dropAllDeathLoot(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;)V"))
+            target = "Lnet/minecraft/server/level/ServerPlayer;dropAllDeathLoot(Lnet/minecraft/world/damagesource/DamageSource;)V"))
     private void yichendoll$snapshotDeath(DamageSource cause, CallbackInfo ci) {
         DollKeepInventory.snapshot((ServerPlayer) (Object) this);
     }

@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.At;
 public abstract class RailgunFireServiceMixin {
     @WrapOperation(
             method = "applyAll(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/server/level/ServerPlayer;Ljava/util/List;Lcom/moakiee/ae2lt/logic/railgun/DamageContext;Lnet/minecraft/world/item/ItemStack;Lcom/moakiee/ae2lt/item/railgun/RailgunChargeTier;Lcom/moakiee/ae2lt/logic/railgun/RailgunFireService$ExecutionScope;)V",
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;hurt(Lnet/minecraft/world/damagesource/DamageSource;F)Z"))
+            at = @At(remap = true, value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;hurt(Lnet/minecraft/world/damagesource/DamageSource;F)Z"))
     private static boolean yichendoll$ignoreRailgunDamage(LivingEntity target, DamageSource source, float amount, Operation<Boolean> original) {
         return !MXmFreeDollBehavior.isWearing(target) && original.call(target, source, amount);
     }

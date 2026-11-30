@@ -36,8 +36,7 @@ class DollEffectsTest(unittest.TestCase):
         stub("net.minecraft.world.entity.ai.attributes.Attribute", "public class Attribute {}")
         stub("net.minecraft.world.entity.ai.attributes.Attributes", """
             public class Attributes {
-                public static final net.minecraft.core.Holder<Attribute> MAX_HEALTH =
-                    new net.minecraft.core.Holder<>(new Attribute());
+                public static final Attribute MAX_HEALTH = new Attribute();
             }""")
         stub("net.minecraft.server.MinecraftServer", """
             public class MinecraftServer { public int tick;
@@ -81,11 +80,11 @@ class DollEffectsTest(unittest.TestCase):
             }""")
         stub(BASE + ".registry.ModAttributes", """
             public class ModAttributes {
-                public static final net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute>
-                    ALL_DAMAGE = new net.minecraft.core.Holder<>(new net.minecraft.world.entity.ai.attributes.Attribute()),
+                public static final java.util.function.Supplier<net.minecraft.world.entity.ai.attributes.Attribute>
+                    ALL_DAMAGE = net.minecraft.world.entity.ai.attributes.Attribute::new,
                     INVULNERABILITY_TICKS = ALL_DAMAGE, DAMAGE_REDUCTION = ALL_DAMAGE;
                 public static void update(net.minecraft.server.level.ServerPlayer p,
-                    net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> a,
+                    net.minecraft.world.entity.ai.attributes.Attribute a,
                     net.minecraft.resources.ResourceLocation id, double value) {
                     if (a == net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH) p.max = 20 + (float) value;
                 }
@@ -238,7 +237,7 @@ class DollEffectsTest(unittest.TestCase):
         if MIXIN.exists():
             sources.append(str(MIXIN))
         cls.classes = directory / "classes"
-        subprocess.run(["javac", "--release", "21", "-d", str(cls.classes), *sources],
+        subprocess.run(["javac", "--release", "17", "-d", str(cls.classes), *sources],
                        check=True, capture_output=True, text=True)
 
     def run_case(self, case):
@@ -265,8 +264,8 @@ class DollEffectsTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             directory = Path(temp)
             stubs = {
-                "net/neoforged/fml/ModList.java": """
-                    package net.neoforged.fml;
+                "net/minecraftforge/fml/ModList.java": """
+                    package net.minecraftforge.fml;
                     public class ModList {
                         public static ModList get() { return new ModList(); }
                         public boolean isLoaded(String id) { return id.equals(System.getProperty("loaded", "")); }
@@ -297,7 +296,7 @@ class DollEffectsTest(unittest.TestCase):
             for name in ["integration/ae2/AE2Bridge.java", "integration/ae2/MeNetworkStats.java",
                          "integration/appflux/AppliedFluxBridge.java"]:
                 files.append(str(JAVA / BASE.replace(".", "/") / name))
-            subprocess.run(["javac", "--release", "21", "-d", temp, *files],
+            subprocess.run(["javac", "--release", "17", "-d", temp, *files],
                            check=True, capture_output=True, text=True)
             for loaded in ["", "ae2", "appflux"]:
                 with self.subTest(loaded=loaded):

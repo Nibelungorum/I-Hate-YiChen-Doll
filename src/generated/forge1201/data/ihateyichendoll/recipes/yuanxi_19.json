@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "ihateyichendoll",
+  "key": {
+    "A": {
+      "tag": "minecraft:wool"
+    },
+    "B": {
+      "tag": "minecraft:planks"
+    },
+    "C": {
+      "item": "minecraft:redstone"
+    },
+    "E": {
+      "tag": "minecraft:flowers"
+    }
+  },
+  "pattern": [
+    "EAE",
+    "ABA",
+    "CAC"
+  ],
+  "result": {
+    "item": "ihateyichendoll:yuanxi_19"
+  },
+  "show_notification": true
+}

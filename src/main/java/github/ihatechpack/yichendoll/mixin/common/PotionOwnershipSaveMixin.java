@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Entity writes NeoForgeData before player-specific effect data, so reconcile at save entry. */
+/** Entity writes ForgeData before player-specific effect data, so reconcile at save entry. */
 @Mixin(Entity.class)
 public abstract class PotionOwnershipSaveMixin {
     @Inject(method = "saveWithoutId(Lnet/minecraft/nbt/CompoundTag;)Lnet/minecraft/nbt/CompoundTag;", at = @At("HEAD"))

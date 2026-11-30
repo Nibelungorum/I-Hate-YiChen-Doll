@@ -1,6 +1,6 @@
 package github.ihatechpack.yichendoll.integration.curios;
 
-import net.neoforged.fml.ModList;
+import net.minecraftforge.fml.ModList;
 
 /** Selects the optional implementation without linking any Curios classes when absent. */
 final class CuriosBridgeBootstrap {

@@ -12,15 +12,16 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 
 import java.util.List;
+import net.minecraft.world.item.DyeableLeatherItem;
 
 /** M_XM_Free doll with persistent, per-stack quantum wing visibility and dye data. */
-public final class MXmFreeDollItem extends ItemDoll {
+public final class MXmFreeDollItem extends ItemDoll implements DyeableLeatherItem {
     public MXmFreeDollItem(Block block, LevelInfo.Level level) {
         super(block, level);
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, Level context, List<Component> lines, TooltipFlag flag) {
         super.appendHoverText(stack, context, lines, flag);
         DollWings.appendHoverText(stack, lines);
     }

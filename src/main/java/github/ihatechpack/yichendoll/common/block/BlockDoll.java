@@ -1,6 +1,5 @@
 package github.ihatechpack.yichendoll.common.block;
 
-import com.mojang.serialization.MapCodec;
 import github.ihatechpack.yichendoll.registry.DollRegistery;
 import github.ihatechpack.yichendoll.registry.ModSounds;
 import net.minecraft.core.BlockPos;
@@ -9,9 +8,8 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -74,7 +72,7 @@ public class BlockDoll extends HorizontalDirectionalBlock implements SimpleWater
     }
 
     @Override
-    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
+    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
         // 空手也是可以的
         if (level instanceof ServerLevel serverLevel) {
             // 播放粒子效果
@@ -82,7 +80,7 @@ public class BlockDoll extends HorizontalDirectionalBlock implements SimpleWater
             // 播放音效
             playDollSound(serverLevel, hitResult.getBlockPos());
         }
-        return ItemInteractionResult.SUCCESS;
+        return InteractionResult.SUCCESS;
     }
 
     /**
@@ -132,12 +130,6 @@ public class BlockDoll extends HorizontalDirectionalBlock implements SimpleWater
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(FACING, WATERLOGGED);
-    }
-
-    // Why I need rewrite this ?
-    @Override
-    protected @Nullable MapCodec<? extends HorizontalDirectionalBlock> codec() {
-        return null;
     }
 
     public DollRegistery.Doll get_doll() {

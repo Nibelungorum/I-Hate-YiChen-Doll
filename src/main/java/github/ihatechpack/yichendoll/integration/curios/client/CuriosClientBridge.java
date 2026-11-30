@@ -1,8 +1,8 @@
 package github.ihatechpack.yichendoll.integration.curios.client;
 
 import net.minecraft.world.entity.LivingEntity;
-import net.neoforged.fml.ModList;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.minecraftforge.fml.ModList;
+import net.minecraftforge.client.event.EntityRenderersEvent;
 
 /** Client-only safe boundary. No Curios renderer class is linked unless the mod is present. */
 public interface CuriosClientBridge {

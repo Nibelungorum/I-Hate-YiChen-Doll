@@ -1,7 +1,6 @@
 package github.ihatechpack.yichendoll.datagen;
 
 import github.ihatechpack.yichendoll.registry.ModBlocks;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.loot.BlockLootSubProvider;
 import net.minecraft.data.loot.LootTableProvider;
@@ -13,7 +12,6 @@ import org.jetbrains.annotations.NotNull;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.concurrent.CompletableFuture;
 
 /**
  * @description: TODO
@@ -22,10 +20,10 @@ import java.util.concurrent.CompletableFuture;
  */
 public class LootTableGenerator extends LootTableProvider {
 
-    public LootTableGenerator(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
+    public LootTableGenerator(PackOutput output) {
         super(output, Set.of(), List.of(
                 new SubProviderEntry(BlockLootGenerator::new, LootContextParamSets.BLOCK)
-        ), registries);
+        ));
     }
 }
 
@@ -33,8 +31,8 @@ class BlockLootGenerator extends BlockLootSubProvider {
 
     private final Set<Block> known = new HashSet<>();
 
-    protected BlockLootGenerator(HolderLookup.Provider registries) {
-        super(Set.of(), FeatureFlags.REGISTRY.allFlags(), registries);
+    protected BlockLootGenerator() {
+        super(Set.of(), FeatureFlags.REGISTRY.allFlags());
     }
 
     @Override

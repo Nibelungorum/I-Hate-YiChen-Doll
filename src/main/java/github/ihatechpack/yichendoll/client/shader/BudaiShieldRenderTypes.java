@@ -7,21 +7,21 @@ import net.minecraft.client.renderer.RenderStateShard;
 import net.minecraft.client.renderer.RenderType;
 
 /** Translucent, two-sided render pass for Budai's energy shield. */
-public final class BudaiShieldRenderTypes {
+public final class BudaiShieldRenderTypes extends RenderStateShard {
     public static final RenderType ENERGY = RenderType.create(
             Res.rl("budai_shield").toString(), DefaultVertexFormat.NEW_ENTITY,
             VertexFormat.Mode.QUADS, 2097152, true, false,
             RenderType.CompositeState.builder()
-                    .setShaderState(new RenderStateShard.ShaderStateShard(BudaiShieldShaders::shader))
-                    .setDepthTestState(RenderStateShard.LEQUAL_DEPTH_TEST)
-                    .setTransparencyState(RenderStateShard.TRANSLUCENT_TRANSPARENCY)
-                    .setWriteMaskState(RenderStateShard.COLOR_WRITE)
-                    .setCullState(RenderStateShard.NO_CULL)
-                    .setLayeringState(RenderStateShard.VIEW_OFFSET_Z_LAYERING)
-                    .setOutputState(RenderStateShard.ITEM_ENTITY_TARGET)
-                    .setLightmapState(RenderStateShard.LIGHTMAP)
-                    .setOverlayState(RenderStateShard.OVERLAY)
+                    .setShaderState(new ShaderStateShard(BudaiShieldShaders::shader))
+                    .setDepthTestState(LEQUAL_DEPTH_TEST)
+                    .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
+                    .setWriteMaskState(COLOR_WRITE)
+                    .setCullState(NO_CULL)
+                    .setLayeringState(VIEW_OFFSET_Z_LAYERING)
+                    .setOutputState(ITEM_ENTITY_TARGET)
+                    .setLightmapState(LIGHTMAP)
+                    .setOverlayState(OVERLAY)
                     .createCompositeState(false));
 
-    private BudaiShieldRenderTypes() {}
+    private BudaiShieldRenderTypes() { super("", () -> {}, () -> {}); }
 }

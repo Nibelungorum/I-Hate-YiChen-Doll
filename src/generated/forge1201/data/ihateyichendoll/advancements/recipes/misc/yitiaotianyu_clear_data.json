@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "ihateyichendoll:yitiaotianyu_clear_data"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_yitiaotianyu": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "ihateyichendoll:yitiaotianyu"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_yitiaotianyu",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "ihateyichendoll:yitiaotianyu_clear_data"
+    ]
+  },
+  "sends_telemetry_event": false
+}

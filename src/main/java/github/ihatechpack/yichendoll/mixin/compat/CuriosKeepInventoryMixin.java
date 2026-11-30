@@ -12,8 +12,8 @@ import org.spongepowered.asm.mixin.injection.At;
 @Pseudo
 @Mixin(targets = "top.theillusivec4.curios.common.event.CuriosEventHandler", remap = false)
 public abstract class CuriosKeepInventoryMixin {
-    @ModifyExpressionValue(method = "(Lnet/neoforged/neoforge/event/entity/living/LivingDropsEvent;Lnet/minecraft/world/entity/LivingEntity;Ltop/theillusivec4/curios/api/type/capability/ICuriosItemHandler;)V",
-            at = @At(value = "INVOKE", target = DollKeepInventory.RULE_READ))
+    @ModifyExpressionValue(method = "(Lnet/minecraftforge/event/entity/living/LivingDropsEvent;Lnet/minecraft/world/entity/LivingEntity;Ltop/theillusivec4/curios/api/type/capability/ICuriosItemHandler;)V",
+            remap = false, at = @At(remap = true, value = "INVOKE", target = DollKeepInventory.RULE_READ))
     private static boolean yichendoll$keepCurios(boolean original, @Local(argsOnly = true) LivingEntity entity) {
         return original || DollKeepInventory.protectedDeath(entity);
     }

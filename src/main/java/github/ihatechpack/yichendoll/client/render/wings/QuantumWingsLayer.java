@@ -18,7 +18,7 @@ import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.minecraftforge.client.event.EntityRenderersEvent;
 
 /** Quantum nano-style wings with a dyeable base and animated quantum overlay. */
 public final class QuantumWingsLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
@@ -67,12 +67,13 @@ public final class QuantumWingsLayer extends RenderLayer<AbstractClientPlayer, P
         if (wingSource.isEmpty()) return;
 
         body.copyFrom(this.getParentModel().body);
-        int color = 0xFF000000 | DollWings.themeColor(wingSource);
+        int color = DollWings.themeColor(wingSource);
+        float r = ((color >> 16) & 255) / 255f, g = ((color >> 8) & 255) / 255f, b = (color & 255) / 255f;
         pose.pushPose();
         body.render(pose, buffers.getBuffer(QuantumWingsRenderTypes.BASE),
-                light, OverlayTexture.NO_OVERLAY, color);
+                light, OverlayTexture.NO_OVERLAY, r, g, b, 1);
         body.render(pose, buffers.getBuffer(QuantumWingsRenderTypes.QUANTUM),
-                light, OverlayTexture.NO_OVERLAY, color);
+                light, OverlayTexture.NO_OVERLAY, r, g, b, 1);
         pose.popPose();
     }
 }

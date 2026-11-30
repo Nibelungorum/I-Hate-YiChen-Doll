@@ -7,11 +7,11 @@ import github.ihatechpack.yichendoll.integration.curios.CuriosBridge;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.player.PlayerEvent;
-import net.neoforged.neoforge.event.server.ServerStoppedEvent;
-import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.server.ServerStoppedEvent;
+import net.minecraftforge.event.TickEvent;
 
 import java.util.HashMap;
 import java.util.List;
@@ -60,8 +60,8 @@ public final class DollRuntime {
     }
 
     @SubscribeEvent
-    public static void onTick(PlayerTickEvent.Post event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+    public static void onTick(TickEvent.PlayerTickEvent event) {
+        if (event.phase != TickEvent.Phase.END || !(event.player instanceof ServerPlayer player)) return;
         EquipmentState<EquippedDoll> state = PLAYERS.computeIfAbsent(
                 player.getUUID(), id -> new EquipmentState<>());
         if (state.needsRefresh(player.getServer().getTickCount())) {
@@ -80,6 +80,9 @@ public final class DollRuntime {
     public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) PotionDollBehavior.restore(player);
         refresh(event.getEntity());
+        if (event.getEntity() instanceof ServerPlayer player && !isWearing(player, "howxu")) {
+            DollFlight.updatePermission(player, false);
+        }
     }
 
     @SubscribeEvent
@@ -110,7 +113,6 @@ public final class DollRuntime {
     @SubscribeEvent
     public static void onServerStopped(ServerStoppedEvent event) {
         PLAYERS.clear();
-        DollFlight.clear();
         AE2Bridge.get().clear();
         PotionDollBehavior.clearAll();
     }

@@ -1,7 +1,6 @@
 package github.ihatechpack.yichendoll.common.doll;
 
 import github.ihatechpack.yichendoll.integration.curios.CuriosBridge;
-import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffects;
@@ -18,7 +17,7 @@ public final class DollEffectProtection {
                 : !CuriosBridge.get().activeStacks(entity, id).isEmpty();
     }
 
-    public static boolean ignores(LivingEntity entity, Holder<MobEffect> effect) {
+    public static boolean ignores(LivingEntity entity, MobEffect effect) {
         return (effect == MobEffects.BLINDNESS || effect == MobEffects.DARKNESS || effect == MobEffects.CONFUSION)
                 && isWearing(entity, "yuanxi_19_new");
     }

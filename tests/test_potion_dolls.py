@@ -13,7 +13,6 @@ ROOT = Path(__file__).resolve().parents[1]
 BASE = "github.ihatechpack.yichendoll"
 JAVA = ROOT / "src/main/java" / BASE.replace(".", "/")
 SAVE_MIXIN = JAVA / "mixin/common/PotionOwnershipSaveMixin.java"
-CLONE_MIXIN = JAVA / "mixin/common/PotionEffectCloneMixin.java"
 
 
 class PotionDollsTest(unittest.TestCase):
@@ -36,21 +35,21 @@ class PotionDollsTest(unittest.TestCase):
         stub("net.minecraft.world.effect.MobEffects", """
             import net.minecraft.core.Holder;
             public class MobEffects {
-                public static final Holder<MobEffect>
+                public static final MobEffect
                     DOLPHINS_GRACE = effect("dolphins_grace"), CONDUIT_POWER = effect("conduit_power"),
                     LUCK = effect("luck"), GLOWING = effect("glowing"), NIGHT_VISION = effect("night_vision"),
                     FIRE_RESISTANCE = effect("fire_resistance"), SATURATION = effect("saturation");
-                private static Holder<MobEffect> effect(String id) { return new Holder<>(new MobEffect(id)); }
+                private static MobEffect effect(String id) { return new MobEffect(id); }
             }""")
         stub("net.minecraft.world.effect.MobEffectInstance", """
             import net.minecraft.core.Holder;
             public class MobEffectInstance {
                 public static final int INFINITE_DURATION = -1, MAX_AMPLIFIER = 255;
-                private final Holder<MobEffect> effect;
+                private final MobEffect effect;
                 private final int duration, amplifier;
                 private final boolean ambient, icon;
                 public boolean visible;
-                public MobEffectInstance(Holder<MobEffect> effect, int duration, int amplifier,
+                public MobEffectInstance(MobEffect effect, int duration, int amplifier,
                         boolean ambient, boolean visible, boolean icon) {
                     this.effect = effect; this.duration = duration; this.amplifier = amplifier;
                     this.ambient = ambient; this.visible = visible; this.icon = icon;
@@ -58,7 +57,7 @@ class PotionDollsTest(unittest.TestCase):
                 public MobEffectInstance(MobEffectInstance other) {
                     this(other.effect, other.duration, other.amplifier, other.ambient, other.visible, other.icon);
                 }
-                public Holder<MobEffect> getEffect() { return effect; }
+                public MobEffect getEffect() { return effect; }
                 public int getDuration() { return duration; }
                 public int getAmplifier() { return amplifier; }
                 public boolean isInfiniteDuration() { return duration == INFINITE_DURATION; }
@@ -120,7 +119,7 @@ class PotionDollsTest(unittest.TestCase):
                 public net.minecraft.nbt.CompoundTag saveWithoutId(net.minecraft.nbt.CompoundTag compound) {
                     HOOK
                     if (this instanceof net.minecraft.server.level.ServerPlayer player)
-                        compound.put("NeoForgeData", player.getPersistentData().copy());
+                        compound.put("ForgeData", player.getPersistentData().copy());
                     return compound;
                 }
             }""".replace("PARENT", parent).replace("HOOK", hook))
@@ -128,20 +127,6 @@ class PotionDollsTest(unittest.TestCase):
             public class MinecraftServer { public int tick;
                 public int getTickCount() { return tick; }
             }""")
-        clone_copy = f"""
-                        try {{
-                            var method = {BASE}.mixin.common.PotionEffectCloneMixin.class.getDeclaredMethod(
-                                "yichendoll$copyUnownedEffect", ServerPlayer.class, MobEffectInstance.class,
-                                com.llamalad7.mixinextras.injector.wrapoperation.Operation.class,
-                                ServerPlayer.class, MobEffectInstance.class);
-                            method.setAccessible(true);
-                            com.llamalad7.mixinextras.injector.wrapoperation.Operation<Boolean> operation =
-                                args -> ((ServerPlayer) args[0]).addEffect((MobEffectInstance) args[1]);
-                            method.invoke(null, this, copied, operation, original, sourceEffect);
-                        }} catch (ReflectiveOperationException exception) {{
-                            throw new AssertionError("clone copy callback failed", exception);
-                        }}
-        """ if CLONE_MIXIN.exists() else "addEffect(copied);"
         stub("net.minecraft.world.entity.player.Player", "public class Player extends net.minecraft.world.entity.Entity {}")
         stub("net.minecraft.server.level.ServerPlayer", """
             import net.minecraft.core.Holder;
@@ -152,7 +137,7 @@ class PotionDollsTest(unittest.TestCase):
                 public ServerPlayer(java.util.UUID uuid) { this.uuid = uuid; }
                 private final net.minecraft.nbt.CompoundTag data = new net.minecraft.nbt.CompoundTag();
                 public final net.minecraft.server.MinecraftServer server = new net.minecraft.server.MinecraftServer();
-                public final java.util.Map<Holder<MobEffect>, MobEffectInstance> effects = new java.util.HashMap<>();
+                public final java.util.Map<MobEffect, MobEffectInstance> effects = new java.util.HashMap<>();
                 public int addCalls;
                 public boolean rejectEffects;
                 public java.util.UUID getUUID() { return uuid; }
@@ -164,24 +149,19 @@ class PotionDollsTest(unittest.TestCase):
                     effects.put(effect.getEffect(), effect);
                     return true;
                 }
-                public boolean hasEffect(Holder<MobEffect> effect) { return effects.containsKey(effect); }
-                public MobEffectInstance getEffect(Holder<MobEffect> effect) { return effects.get(effect); }
-                public boolean removeEffect(Holder<MobEffect> effect) { return effects.remove(effect) != null; }
+                public boolean hasEffect(MobEffect effect) { return effects.containsKey(effect); }
+                public MobEffectInstance getEffect(MobEffect effect) { return effects.get(effect); }
+                public boolean removeEffect(MobEffect effect) { return effects.remove(effect) != null; }
                 public java.util.Map<String, github.ihatechpack.yichendoll.api.doll.EquippedDoll> equipment = java.util.Map.of();
                 public java.util.function.Consumer<ServerPlayer> cloneListener = player -> {};
                 public void restoreFrom(ServerPlayer original, boolean keepEverything) {
-                    if (keepEverything) {
-                        for (var sourceEffect : original.effects.values()) {
-                            var copied = new MobEffectInstance(sourceEffect);
-                            COPY_EFFECT
-                        }
-                    }
+                    // Vanilla 1.20.1 restoreFrom does not copy MobEffectInstances.
                     // Model an external Clone listener that runs before DollRuntime's listener.
                     cloneListener.accept(this);
                     github.ihatechpack.yichendoll.common.doll.DollRuntime.onClone(
-                        new net.neoforged.neoforge.event.entity.player.PlayerEvent.Clone(this, original, !keepEverything));
+                        new net.minecraftforge.event.entity.player.PlayerEvent.Clone(this, original, !keepEverything));
                 }
-            }""".replace("COPY_EFFECT", clone_copy))
+            }""")
         stub("net.minecraft.world.item.ItemStack", "public class ItemStack {}")
         stub(BASE + ".registry.DollRegistery", """
             public class DollRegistery { public record Doll(String id,
@@ -201,11 +181,11 @@ class PotionDollsTest(unittest.TestCase):
             }""")
         stub(BASE + ".integration.ae2.AE2Bridge", """
             public class AE2Bridge { public static AE2Bridge get() { return new AE2Bridge(); } public void clear() {} }""")
-        stub(BASE + ".common.doll.DollFlight", "public class DollFlight { public static void clear() {} }")
+        stub(BASE + ".common.doll.DollFlight", "public class DollFlight { public static void updatePermission(net.minecraft.server.level.ServerPlayer p, boolean equipped) {} }")
         stub(BASE + ".IHateYiChenDoll", 'public class IHateYiChenDoll { public static final String MOD_ID = "ihateyichendoll"; }')
-        stub("net.neoforged.bus.api.SubscribeEvent", "public @interface SubscribeEvent {}")
-        stub("net.neoforged.fml.common.EventBusSubscriber", "public @interface EventBusSubscriber { String modid(); }")
-        stub("net.neoforged.neoforge.event.entity.player.PlayerEvent", """
+        stub("net.minecraftforge.eventbus.api.SubscribeEvent", "public @interface SubscribeEvent {}")
+        stub("net.minecraftforge.fml.common.Mod", "public @interface Mod { @interface EventBusSubscriber { String modid(); } }")
+        stub("net.minecraftforge.event.entity.player.PlayerEvent", """
             import net.minecraft.world.entity.player.Player;
             public class PlayerEvent {
                 private final Player player;
@@ -229,10 +209,14 @@ class PotionDollsTest(unittest.TestCase):
                     public boolean isWasDeath() { return wasDeath; }
                 }
             }""")
-        stub("net.neoforged.neoforge.event.server.ServerStoppedEvent", "public class ServerStoppedEvent {}")
-        stub("net.neoforged.neoforge.event.tick.PlayerTickEvent", """
-            public class PlayerTickEvent {
-                public record Post(net.minecraft.world.entity.player.Player getEntity) {}
+        stub("net.minecraftforge.event.server.ServerStoppedEvent", "public class ServerStoppedEvent {}")
+        stub("net.minecraftforge.event.TickEvent", """
+            public class TickEvent {
+                public enum Phase { START, END }
+                public static class PlayerTickEvent {
+                    public net.minecraft.world.entity.player.Player player;
+                    public Phase phase;
+                }
             }""")
         stub(BASE + ".api.doll.DollContext", """
             public record DollContext(net.minecraft.server.level.ServerPlayer player) {}""")
@@ -249,27 +233,27 @@ class PotionDollsTest(unittest.TestCase):
                 static void check(boolean value, String scenario) {
                     if (!value) throw new AssertionError(scenario);
                 }
-                static MobEffectInstance ordinary(Holder<MobEffect> effect) {
+                static MobEffectInstance ordinary(MobEffect effect) {
                     return new MobEffectInstance(effect, 200, 0, false, true, true);
                 }
-                static MobEffectInstance matching(Holder<MobEffect> effect) {
+                static MobEffectInstance matching(MobEffect effect) {
                     return new MobEffectInstance(effect, -1, 255, false, false, true);
                 }
                 static int mask(ServerPlayer player, String id) {
                     return player.getPersistentData().getCompound(OWNERSHIP).getInt(id);
                 }
                 record SavedPlayer(net.minecraft.nbt.CompoundTag data,
-                        Map<Holder<MobEffect>, MobEffectInstance> effects, UUID uuid) {
+                        Map<MobEffect, MobEffectInstance> effects, UUID uuid) {
                     ServerPlayer load() {
                         var loaded = new ServerPlayer(uuid);
                         loaded.getPersistentData().put(OWNERSHIP,
-                            data.getCompound("NeoForgeData").getCompound(OWNERSHIP).copy());
+                            data.getCompound("ForgeData").getCompound(OWNERSHIP).copy());
                         loaded.effects.putAll(effects);
                         PotionDollBehavior.clearAll();
                         PotionDollBehavior.restore(loaded);
                         return loaded;
                     }
-                    int mask(String id) { return data.getCompound("NeoForgeData").getCompound(OWNERSHIP).getInt(id); }
+                    int mask(String id) { return data.getCompound("ForgeData").getCompound(OWNERSHIP).getInt(id); }
                 }
                 static SavedPlayer save(ServerPlayer player) {
                     var live = new HashMap<>(player.effects);
@@ -278,7 +262,7 @@ class PotionDollsTest(unittest.TestCase):
                     check(player.effects.equals(live) && player.addCalls == calls,
                         "saving only reconciles ownership, not live effects");
                     // Snapshot effects as fresh instances, modeling the serialization boundary only.
-                    var effects = new HashMap<Holder<MobEffect>, MobEffectInstance>();
+                    var effects = new HashMap<MobEffect, MobEffectInstance>();
                     player.effects.forEach((effect, instance) -> effects.put(effect,
                         new MobEffectInstance(effect, instance.getDuration(), instance.getAmplifier(),
                             instance.isAmbient(), instance.isVisible(), instance.showIcon())));
@@ -293,7 +277,7 @@ class PotionDollsTest(unittest.TestCase):
                     return equipment;
                 }
                 static void respawn(ServerPlayer player) {
-                    DollRuntime.onRespawn(new net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerRespawnEvent(player));
+                    DollRuntime.onRespawn(new net.minecraftforge.event.entity.player.PlayerEvent.PlayerRespawnEvent(player));
                 }
                 public static void main(String[] args) {
                     var player = new ServerPlayer();
@@ -456,7 +440,7 @@ class PotionDollsTest(unittest.TestCase):
                             player.server.tick = 1; behavior.onEquip(context);
                             player.effects.clear();
                             var removedSave = save(player);
-                            check(removedSave.data().getCompound("NeoForgeData").isEmpty(),
+                            check(removedSave.data().getCompound("ForgeData").isEmpty(),
                                 "save drops removed effect markers and empty ownership root");
                             check(removedSave.load().effects.isEmpty(), "removed effects stay absent after login");
                             break;
@@ -514,13 +498,7 @@ class PotionDollsTest(unittest.TestCase):
                             var externalClone = new ServerPlayer(player.getUUID()); externalClone.equipment = potionEquipment();
                             externalClone.restoreFrom(player, true); respawn(externalClone);
                             DollRuntime.update(externalClone, Map.of());
-                            check(externalClone.effects.keySet().equals(Set.of(MobEffects.LUCK, MobEffects.CONDUIT_POWER,
-                                MobEffects.DOLPHINS_GRACE)), "clone preserves ordinary, replaced, and mutated original effects only");
-                            check(externalClone.getEffect(MobEffects.LUCK).getDuration() == 200
-                                && externalClone.getEffect(MobEffects.DOLPHINS_GRACE).isVisible(),
-                                "unowned original copy retains its properties");
-                            check(externalClone.getEffect(MobEffects.LUCK) != originalOrdinary,
-                                "ordinary original is copied into a fresh instance");
+                            check(externalClone.effects.isEmpty(), "vanilla 1.20.1 does not copy effects during restoreFrom");
                             break;
                         case "cloneExternalDestination":
                         case "cloneAbsentExternalDestination":
@@ -567,10 +545,8 @@ class PotionDollsTest(unittest.TestCase):
             sources.append(str(JAVA / relative))
         if SAVE_MIXIN.exists():
             sources.append(str(SAVE_MIXIN))
-        if CLONE_MIXIN.exists():
-            sources.append(str(CLONE_MIXIN))
         cls.classes = directory / "classes"
-        result = subprocess.run(["javac", "--release", "21", "-d", str(cls.classes), *sources],
+        result = subprocess.run(["javac", "--release", "17", "-d", str(cls.classes), *sources],
                                 capture_output=True, text=True)
         if result.returncode:
             raise AssertionError("Potion regression compilation failed:\n" + result.stdout + result.stderr)
@@ -651,16 +627,6 @@ class PotionDollsTest(unittest.TestCase):
 
     def test_death_clone_preserves_new_external_effect(self):
         self.run_case("cloneDeath")
-
-    def test_clone_copy_mixin_registered(self):
-        config = json.loads((ROOT / "src/main/resources/mixins/ihateyichendoll.mixins.json").read_text())
-        self.assertIn("common.PotionEffectCloneMixin", config["mixins"])
-        source = CLONE_MIXIN.read_text()
-        self.assertIn("@Mixin(ServerPlayer.class)", source)
-        self.assertIn('method = "restoreFrom(Lnet/minecraft/server/level/ServerPlayer;Z)V"', source)
-        self.assertIn('Lnet/minecraft/server/level/ServerPlayer;addEffect(Lnet/minecraft/world/effect/MobEffectInstance;)Z', source)
-        self.assertIn('@Local(argsOnly = true) ServerPlayer source', source)
-        self.assertIn('@Local(ordinal = 0) MobEffectInstance sourceEffect', source)
 
     def test_equipment_copies_only_unequip_at_zero(self):
         self.run_case("equipment")

@@ -1,7 +1,7 @@
 package github.ihatechpack.yichendoll.datagen;
 
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.data.event.GatherDataEvent;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.data.event.GatherDataEvent;
 
 /**
  * @description: TODO
@@ -18,11 +18,10 @@ public class DataGenRegistration {
         var generator = event.getGenerator();
         var existingFileHelper = event.getExistingFileHelper();
         var pack = generator.getPackOutput();
-        var register = event.getLookupProvider();
 
         generator.addProvider(event.includeClient(), new BlockStateGenerator(pack, existingFileHelper));
         generator.addProvider(event.includeClient(),new ItemModelGenerator(pack,existingFileHelper));
-        generator.addProvider(event.includeClient(),new RecipesGenerator(pack,register));
-        generator.addProvider(event.includeClient(),new LootTableGenerator(pack,register));
+        generator.addProvider(event.includeServer(),new RecipesGenerator(pack));
+        generator.addProvider(event.includeServer(),new LootTableGenerator(pack));
     }
 }

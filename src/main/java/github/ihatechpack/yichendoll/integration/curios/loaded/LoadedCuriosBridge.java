@@ -8,13 +8,10 @@ import github.ihatechpack.yichendoll.common.item.ItemDoll;
 import github.ihatechpack.yichendoll.integration.curios.CuriosBridge;
 import github.ihatechpack.yichendoll.registry.ModItems;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import top.theillusivec4.curios.api.CuriosApi;
-import top.theillusivec4.curios.api.CuriosCapability;
 import top.theillusivec4.curios.api.SlotContext;
-import top.theillusivec4.curios.api.type.capability.ICurio;
+import top.theillusivec4.curios.api.type.capability.ICurioItem;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -28,29 +25,15 @@ public final class LoadedCuriosBridge implements CuriosBridge {
     public void commonSetup() {
         CuriosApi.registerCurioPredicate(Res.rl("item_doll"),
                 slotResult -> slotResult.stack().getItem() instanceof ItemDoll);
-    }
-
-    @Override
-    public void registerCapabilities(RegisterCapabilitiesEvent event) {
-        Item[] dolls = ModItems.ITEMS.values().stream().map(holder -> holder.get()).toArray(Item[]::new);
-        event.registerItem(CuriosCapability.ITEM, (stack, context) -> new ICurio() {
-            @Override
-            public ItemStack getStack() {
-                return stack;
+        ICurioItem behavior = new ICurioItem() {
+            @Override public void onEquip(SlotContext slot, ItemStack previous, ItemStack stack) {
+                changed(slot, stack);
             }
-
-            @Override
-            public void onEquip(SlotContext slotContext, ItemStack previous) {
-                ICurio.super.onEquip(slotContext, previous);
-                changed(slotContext, stack);
+            @Override public void onUnequip(SlotContext slot, ItemStack replacement, ItemStack stack) {
+                changed(slot, replacement);
             }
-
-            @Override
-            public void onUnequip(SlotContext slotContext, ItemStack replacement) {
-                ICurio.super.onUnequip(slotContext, replacement);
-                changed(slotContext, replacement);
-            }
-        }, dolls);
+        };
+        ModItems.ITEMS.values().forEach(item -> CuriosApi.registerCurio(item.get(), behavior));
     }
 
     private void changed(SlotContext slot, ItemStack replacement) {
@@ -71,7 +54,6 @@ public final class LoadedCuriosBridge implements CuriosBridge {
                 if (!isFunctionalSlot(entry.getKey())) continue;
                 var slots = entry.getValue().getStacks();
                 for (int index = 0; index < slots.getSlots(); index++) {
-                    if (!inventory.isSlotActive(entry.getKey(), index)) continue;
                     // Curios may call onEquip/onUnequip before the changed stack is visible.
                     ItemStack stack = changed != null && changed.identifier().equals(entry.getKey())
                             && changed.index() == index ? replacement : slots.getStackInSlot(index);
@@ -99,7 +81,6 @@ public final class LoadedCuriosBridge implements CuriosBridge {
                 if (!isFunctionalSlot(entry.getKey())) continue;
                 var slots = entry.getValue().getStacks();
                 for (int index = 0; index < slots.getSlots(); index++) {
-                    if (!inventory.isSlotActive(entry.getKey(), index)) continue;
                     ItemStack stack = slots.getStackInSlot(index);
                     if (stack.getItem() instanceof ItemDoll item
                             && ((BlockDoll) item.getBlock()).get_doll().id().equals(dollId)) result.add(stack);

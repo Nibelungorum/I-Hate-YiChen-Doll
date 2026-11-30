@@ -1,5 +1,6 @@
 {
   "sources": [
+    {"type":"directory","source":"shaders/quantum_wings","prefix":"shaders/quantum_wings/"},
     {
       "type": "minecraft:single",
       "resource": "ihateyichendoll:entity/cosmic_wings_mask"

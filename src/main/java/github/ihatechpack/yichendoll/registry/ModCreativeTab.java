@@ -6,8 +6,8 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import net.minecraftforge.registries.RegistryObject;
+import net.minecraftforge.registries.DeferredRegister;
 
 /**
  * @description: TODO
@@ -18,7 +18,7 @@ public class ModCreativeTab {
 
     public static final DeferredRegister<CreativeModeTab> REGISTER = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, IHateYiChenDoll.MOD_ID);
 
-    public static DeferredHolder<CreativeModeTab,CreativeModeTab> MOD_TAB = REGISTER.register(IHateYiChenDoll.MOD_ID, () -> CreativeModeTab.builder()
+    public static RegistryObject<CreativeModeTab> MOD_TAB = REGISTER.register(IHateYiChenDoll.MOD_ID, () -> CreativeModeTab.builder()
             .title(Component.translatable("item_group.ihateyichendoll.name"))
             .icon(() -> BuiltInRegistries.ITEM.get(Res.rl("yuanxi_19")).getDefaultInstance())
             .displayItems((par, output) -> {

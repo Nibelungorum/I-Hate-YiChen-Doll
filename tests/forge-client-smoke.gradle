@@ -1,0 +1,7 @@
+// ./gradlew -I tests/forge-client-smoke.gradle runClient
+allprojects {
+    afterEvaluate {
+        sourceSets.main.java.srcDir 'tests/forge-client'
+        legacyForge.runs.client.gameDirectory = file('build/forge-client-smoke')
+    }
+}

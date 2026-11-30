@@ -8,14 +8,14 @@ import github.ihatechpack.yichendoll.common.item.ItemDoll;
 import github.ihatechpack.yichendoll.common.item.MeNetworkDollItem;
 import github.ihatechpack.yichendoll.common.item.MXmDollItem;
 import github.ihatechpack.yichendoll.common.item.MXmFreeDollItem;
-import github.ihatechpack.yichendoll.common.item.EnergyDollItem;
 import net.minecraft.world.item.Item;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.registries.RegistryObject;
+import net.minecraftforge.registries.DeferredRegister;
 
 import java.util.Arrays;
 import java.util.LinkedHashMap;
+import net.minecraftforge.registries.ForgeRegistries;
 
 /**
  * @description: TODO
@@ -24,8 +24,8 @@ import java.util.LinkedHashMap;
  */
 public class ModItems {
 
-    private static final DeferredRegister<Item> REGISTER = DeferredRegister.Items.createItems(IHateYiChenDoll.MOD_ID);
-    public static final LinkedHashMap<String, DeferredHolder<Item, Item>> ITEMS = new LinkedHashMap<>();
+    private static final DeferredRegister<Item> REGISTER = DeferredRegister.create(ForgeRegistries.ITEMS, IHateYiChenDoll.MOD_ID);
+    public static final LinkedHashMap<String, RegistryObject<Item>> ITEMS = new LinkedHashMap<>();
 
     public static void register(IEventBus bus) {
         DollRegistery.DOLLS.forEach(doll -> {
@@ -56,7 +56,6 @@ public class ModItems {
             case "m_xm_free" -> new MXmFreeDollItem(block, doll.level());
             case "budai" -> new BudaiDollItem(block, doll.level());
             case "budai_see_u", "yuanxi_19" -> new MeNetworkDollItem(block, doll.level());
-            case "howxu", "qingjiao" -> new EnergyDollItem(block, doll.level());
             default -> new ItemDoll(block, doll.level());
         };
     }

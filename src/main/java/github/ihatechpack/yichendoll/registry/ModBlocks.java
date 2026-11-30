@@ -4,12 +4,13 @@ import github.ihatechpack.yichendoll.IHateYiChenDoll;
 import github.ihatechpack.yichendoll.Res;
 import github.ihatechpack.yichendoll.common.block.BlockDoll;
 import net.minecraft.world.level.block.Block;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.registries.RegistryObject;
+import net.minecraftforge.registries.DeferredRegister;
 
 import java.lang.reflect.Array;
 import java.util.*;
+import net.minecraftforge.registries.ForgeRegistries;
 
 /**
  * @description: TODO
@@ -17,8 +18,8 @@ import java.util.*;
  * @date: 2026/1/11 13:11
  */
 public class ModBlocks {
-    private static final DeferredRegister<Block> REGISTER = DeferredRegister.Blocks.createBlocks(IHateYiChenDoll.MOD_ID);
-    public static final LinkedHashMap<String, DeferredHolder<Block,Block>> BLOCKS = new LinkedHashMap<>();
+    private static final DeferredRegister<Block> REGISTER = DeferredRegister.create(ForgeRegistries.BLOCKS, IHateYiChenDoll.MOD_ID);
+    public static final LinkedHashMap<String, RegistryObject<Block>> BLOCKS = new LinkedHashMap<>();
 
     public static void register(IEventBus bus) {
 

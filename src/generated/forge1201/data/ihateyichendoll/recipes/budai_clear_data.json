@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "ihateyichendoll",
+  "ingredients": [
+    {
+      "item": "ihateyichendoll:budai"
+    }
+  ],
+  "result": {
+    "item": "ihateyichendoll:budai"
+  }
+}

@@ -8,7 +8,7 @@ import github.ihatechpack.yichendoll.common.item.MeNetworkDollItem;
 import github.ihatechpack.yichendoll.integration.ae2.AE2Bridge;
 import github.ihatechpack.yichendoll.integration.ae2.MeNetworkStats;
 import github.ihatechpack.yichendoll.integration.appflux.AppliedFluxBridge;
-import github.ihatechpack.yichendoll.registry.ModDataComponents;
+import net.minecraft.nbt.NbtOps;
 import github.ihatechpack.yichendoll.registry.ModItems;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.server.level.ServerPlayer;
@@ -16,6 +16,7 @@ import net.minecraft.world.item.ItemStack;
 
 import java.util.Map;
 import java.util.WeakHashMap;
+import net.minecraft.util.Mth;
 
 /** Native AP binding and one bounded-cost statistics refresh per grid, not per doll/player. */
 public final class LoadedAE2Bridge implements AE2Bridge {
@@ -30,11 +31,11 @@ public final class LoadedAE2Bridge implements AE2Bridge {
             }
 
             @Override public void link(ItemStack stack, GlobalPos pos) {
-                stack.set(ModDataComponents.ME_LINK.get(), pos);
+                GlobalPos.CODEC.encodeStart(NbtOps.INSTANCE, pos).result().ifPresent(tag -> stack.getOrCreateTag().put("MeLink", tag));
             }
 
             @Override public void unlink(ItemStack stack) {
-                stack.remove(ModDataComponents.ME_LINK.get());
+                stack.removeTagKey("MeLink");
             }
         };
         ModItems.ITEMS.values().forEach(holder -> {
@@ -43,7 +44,8 @@ public final class LoadedAE2Bridge implements AE2Bridge {
     }
 
     private IGrid resolveGrid(ServerPlayer player, ItemStack stack) {
-        GlobalPos link = stack.get(ModDataComponents.ME_LINK.get());
+        if (stack.getTag() == null || !stack.getTag().contains("MeLink")) return null;
+        GlobalPos link = GlobalPos.CODEC.parse(NbtOps.INSTANCE, stack.getTag().get("MeLink")).result().orElse(null);
         if (link == null) return null;
         var level = player.getServer().getLevel(link.dimension());
         if (level == null || !level.hasChunkAt(link.pos())
@@ -77,7 +79,7 @@ public final class LoadedAE2Bridge implements AE2Bridge {
         }
         double usage = grid.getEnergyService().getAvgPowerUsage();
         if (!Double.isFinite(usage)) usage = usage > 0 ? Integer.MAX_VALUE : 0;
-        MeNetworkStats stats = new MeNetworkStats(Math.clamp(usage, 0, Integer.MAX_VALUE),
+        MeNetworkStats stats = new MeNetworkStats(Mth.clamp(usage, 0, Integer.MAX_VALUE),
                 types, Math.max(0, grid.size()), AppliedFluxBridge.get().storedFE(available));
         snapshots.put(grid, new Cached(tick, stats));
         return stats;

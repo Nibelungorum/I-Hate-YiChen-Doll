@@ -1,15 +1,12 @@
 package github.ihatechpack.yichendoll.common.doll;
 
-import github.ihatechpack.yichendoll.registry.ModDataComponents;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.level.Level;
 
 import java.util.List;
@@ -20,18 +17,19 @@ public final class DollWings {
     private DollWings() {}
 
     public static boolean isVisible(ItemStack stack) {
-        return stack.getOrDefault(ModDataComponents.COSMIC_WINGS_VISIBLE.get(), true);
+        return stack.getTag() == null || !stack.getTag().contains("WingsVisible") || stack.getTag().getBoolean("WingsVisible");
     }
 
     public static int themeColor(ItemStack stack) {
-        return DyedItemColor.getOrDefault(stack, 0xFFFFFFFF) & 0xFFFFFF;
+        return stack.getTagElement("display") != null && stack.getTagElement("display").contains("color")
+                ? stack.getTagElement("display").getInt("color") & 0xFFFFFF : 0xFFFFFF;
     }
 
     public static InteractionResultHolder<ItemStack> toggle(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (!level.isClientSide()) {
             boolean visible = !isVisible(stack);
-            stack.set(ModDataComponents.COSMIC_WINGS_VISIBLE.get(), visible);
+            stack.getOrCreateTag().putBoolean("WingsVisible", visible);
             Component state = Component.translatable("message.ihateyichendoll.cosmic_wings."
                     + (visible ? "enabled" : "disabled"))
                     .withStyle(visible ? ChatFormatting.GREEN : ChatFormatting.RED);
@@ -49,7 +47,7 @@ public final class DollWings {
         lines.add(Component.translatable("message.ihateyichendoll.cosmic_wings.render").append(state));
 
         int themeColor = themeColor(stack);
-        Component color = stack.has(DataComponents.DYED_COLOR)
+        Component color = stack.getTagElement("display") != null && stack.getTagElement("display").contains("color")
                 ? Component.literal(String.format(Locale.ROOT, "#%06X", themeColor))
                         .withStyle(Style.EMPTY.withColor(themeColor))
                 : Component.translatable("tooltip.ihateyichendoll.cosmic_wings.undyed");

@@ -1,6 +1,5 @@
 package github.ihatechpack.yichendoll.common.item;
 
-import github.ihatechpack.yichendoll.registry.ModDataComponents;
 import github.ihatechpack.yichendoll.util.LevelInfo;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -21,7 +20,7 @@ public final class BudaiDollItem extends MeNetworkDollItem {
     }
 
     public static boolean shieldVisible(ItemStack stack) {
-        return stack.getOrDefault(ModDataComponents.BUDAI_SHIELD_VISIBLE.get(), true);
+        return stack.getTag() == null || !stack.getTag().contains("ShieldVisible") || stack.getTag().getBoolean("ShieldVisible");
     }
 
     private static Component state(boolean visible) {
@@ -31,7 +30,7 @@ public final class BudaiDollItem extends MeNetworkDollItem {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, Level context, List<Component> lines, TooltipFlag flag) {
         super.appendHoverText(stack, context, lines, flag);
         lines.add(Component.translatable("message.ihateyichendoll.budai_shield.render")
                 .append(state(shieldVisible(stack))));
@@ -44,7 +43,7 @@ public final class BudaiDollItem extends MeNetworkDollItem {
         ItemStack stack = player.getItemInHand(hand);
         if (!level.isClientSide()) {
             boolean visible = shieldVisible(stack);
-            stack.set(ModDataComponents.BUDAI_SHIELD_VISIBLE.get(), !visible);
+            stack.getOrCreateTag().putBoolean("ShieldVisible", !visible);
             player.displayClientMessage(Component.translatable(
                     "message.ihateyichendoll.budai_shield.render").append(state(!visible)), true);
         }

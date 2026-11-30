@@ -2,7 +2,6 @@ package github.ihatechpack.yichendoll.common.doll.behavior;
 
 import github.ihatechpack.yichendoll.api.doll.DollBehavior;
 import github.ihatechpack.yichendoll.api.doll.DollContext;
-import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -21,10 +20,10 @@ public enum PotionDollBehavior implements DollBehavior {
 
     private static final String OWNERSHIP = "ihateyichendoll_potion_ownership";
     private final String id;
-    private final List<Holder<MobEffect>> effects;
-    private final Map<UUID, Map<Holder<MobEffect>, MobEffectInstance>> owned = new HashMap<>();
+    private final List<MobEffect> effects;
+    private final Map<UUID, Map<MobEffect, MobEffectInstance>> owned = new HashMap<>();
 
-    PotionDollBehavior(String id, List<Holder<MobEffect>> effects) {
+    PotionDollBehavior(String id, List<MobEffect> effects) {
         this.id = id;
         this.effects = effects;
     }
@@ -46,7 +45,7 @@ public enum PotionDollBehavior implements DollBehavior {
             if (recorded != null && player.getEffect(effect) != recorded) records.remove(effect);
             if (player.hasEffect(effect)) continue;
             var instance = new MobEffectInstance(effect, MobEffectInstance.INFINITE_DURATION,
-                    MobEffectInstance.MAX_AMPLIFIER, false, false, true);
+                    255, false, false, true);
             if (player.addEffect(instance) && player.getEffect(effect) == instance) records.put(effect, instance);
         }
         writeMarker(player, records);
@@ -65,11 +64,11 @@ public enum PotionDollBehavior implements DollBehavior {
 
     private static boolean matches(MobEffectInstance instance) {
         return instance != null && instance.isInfiniteDuration()
-                && instance.getAmplifier() == MobEffectInstance.MAX_AMPLIFIER
+                && instance.getAmplifier() == 255
                 && !instance.isAmbient() && !instance.isVisible() && instance.showIcon();
     }
 
-    private void writeMarker(ServerPlayer player, Map<Holder<MobEffect>, MobEffectInstance> records) {
+    private void writeMarker(ServerPlayer player, Map<MobEffect, MobEffectInstance> records) {
         var data = player.getPersistentData();
         var marker = data.getCompound(OWNERSHIP);
         int mask = 0;
@@ -94,16 +93,6 @@ public enum PotionDollBehavior implements DollBehavior {
             }
         }
         data.remove(OWNERSHIP);
-    }
-
-    /** Used at vanilla's clone copy call, before the original player's ownership is forgotten. */
-    public static boolean ownsEffect(ServerPlayer player, MobEffectInstance instance) {
-        if (!matches(instance) || player.getEffect(instance.getEffect()) != instance) return false;
-        for (var behavior : values()) {
-            var records = behavior.owned.get(player.getUUID());
-            if (records != null && records.get(instance.getEffect()) == instance) return true;
-        }
-        return false;
     }
 
     /** Reconcile live ownership before serialization; saving must not change active effects. */

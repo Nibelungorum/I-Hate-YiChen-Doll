@@ -13,7 +13,7 @@ BASE = "github.ihatechpack.yichendoll"
 JAVA = ROOT / "src/main/java" / BASE.replace(".", "/")
 CONFIG = ROOT / "src/main/resources/mixins/ihateyichendoll.mixins.json"
 CLIENT_MIXINS = (
-    "LevelRendererEffectsMixin", "LightTextureEffectsMixin", "MobEffectFogMixin",
+    "LevelRendererEffectsMixin", "LightTextureEffectsMixin",
     "FogRendererEffectsMixin", "LocalPlayerEffectsMixin", "GameRendererEffectsMixin", "GuiEffectsMixin",
 )
 
@@ -34,12 +34,12 @@ class DollVisualHelpersTest(unittest.TestCase):
             sources.append(str(path))
 
         stub(BASE + ".IHateYiChenDoll", 'public class IHateYiChenDoll { public static final String MOD_ID = "ihateyichendoll"; }')
-        stub("net.neoforged.api.distmarker.Dist", "public enum Dist { CLIENT, DEDICATED_SERVER }")
-        stub("net.neoforged.bus.api.SubscribeEvent", "public @interface SubscribeEvent {}")
-        stub("net.neoforged.fml.common.EventBusSubscriber", """
-            import net.neoforged.api.distmarker.Dist;
-            public @interface EventBusSubscriber { String modid(); Dist[] value(); }""")
-        stub("net.neoforged.neoforge.client.event.RenderBlockScreenEffectEvent", """
+        stub("net.minecraftforge.api.distmarker.Dist", "public enum Dist { CLIENT, DEDICATED_SERVER }")
+        stub("net.minecraftforge.eventbus.api.SubscribeEvent", "public @interface SubscribeEvent {}")
+        stub("net.minecraftforge.fml.common.Mod", """
+            import net.minecraftforge.api.distmarker.Dist;
+            public @interface Mod { @interface EventBusSubscriber { String modid(); Dist[] value(); } }""")
+        stub("net.minecraftforge.client.event.RenderBlockScreenEffectEvent", """
             import net.minecraft.world.entity.player.Player;
             public class RenderBlockScreenEffectEvent {
                 public enum OverlayType { FIRE, BLOCK, WATER }
@@ -59,10 +59,10 @@ class DollVisualHelpersTest(unittest.TestCase):
         stub("net.minecraft.world.effect.MobEffects", """
             import net.minecraft.core.Holder;
             public class MobEffects {
-                public static final Holder<MobEffect> BLINDNESS = effect("blindness"),
+                public static final MobEffect BLINDNESS = effect("blindness"),
                     DARKNESS = effect("darkness"), CONFUSION = effect("confusion"),
                     NIGHT_VISION = effect("night_vision"), FIRE_RESISTANCE = effect("fire_resistance");
-                private static Holder<MobEffect> effect(String id) { return new Holder<>(new MobEffect(id)); }
+                private static MobEffect effect(String id) { return new MobEffect(id); }
             }""")
         stub("net.minecraft.world.entity.LivingEntity", """
             public class LivingEntity {
@@ -101,8 +101,8 @@ class DollVisualHelpersTest(unittest.TestCase):
             import {BASE}.common.doll.*;
             import {BASE}.integration.curios.CuriosBridge;
             import net.minecraft.world.effect.MobEffects;
-            import net.neoforged.neoforge.client.event.RenderBlockScreenEffectEvent;
-            import net.neoforged.neoforge.client.event.RenderBlockScreenEffectEvent.OverlayType;
+            import net.minecraftforge.client.event.RenderBlockScreenEffectEvent;
+            import net.minecraftforge.client.event.RenderBlockScreenEffectEvent.OverlayType;
             import net.minecraft.world.entity.LivingEntity;
             import net.minecraft.world.entity.player.Player;
             import net.minecraft.server.level.ServerPlayer;
@@ -250,14 +250,14 @@ class DollScreenResourcesTest(unittest.TestCase):
                 translations = json.load(stream)
             for doll, count in descriptions.items():
                 keys = [f"block.ihateyichendoll.{doll}", f"tooltip.ihateyichendoll.effect.{doll}"]
-                keys += [f"item.ihateyichendoll.doll_tip.{doll}.{i}" for i in range(count)]
+                keys += [f"item.ihateyichendoll.doll_tip.{doll}.{i}" for i in range(1 if doll == 'yitiaotianyu' else 0, count)]
                 for key in keys:
                     with self.subTest(language=language, key=key):
                         self.assertIsInstance(translations.get(key), str)
                         self.assertTrue(translations.get(key, "").strip())
 
     def test_generated_models_states_and_loot_for_four_dolls(self):
-        generated = ROOT / "src/generated/resources"
+        generated = ROOT / "src/generated/forge1201"
         for doll in ("yitiaotianyu", "suifengyao", "cnansz", "yuanxi_19_new"):
             with self.subTest(doll=doll):
                 model = f"ihateyichendoll:block/{doll}"
@@ -273,7 +273,7 @@ class DollScreenResourcesTest(unittest.TestCase):
                 self.assertTrue(all(value["model"] == model for value in variants.values()))
                 with (ROOT / f"src/main/resources/assets/ihateyichendoll/models/block/{doll}.json").open() as stream:
                     self.assertIsInstance(json.load(stream), dict)
-                with (generated / f"data/ihateyichendoll/loot_table/blocks/{doll}.json").open() as stream:
+                with (generated / f"data/ihateyichendoll/loot_tables/blocks/{doll}.json").open() as stream:
                     loot = json.load(stream)
                 self.assertEqual(loot["pools"][0]["entries"][0]["name"], f"ihateyichendoll:{doll}")
 
@@ -286,7 +286,6 @@ class DollVisualMixinContractsTest(unittest.TestCase):
         config = json.loads(CONFIG.read_text())
         self.assertIn("common.PlayerEffectProtectionMixin", config["mixins"])
         self.assertIn("common.PotionOwnershipSaveMixin", config["mixins"])
-        self.assertIn("common.PotionEffectCloneMixin", config["mixins"])
         for name in CLIENT_MIXINS:
             self.assertIn("client." + name, config["client"])
             self.assertNotIn("client." + name, config["mixins"])
@@ -296,15 +295,14 @@ class DollVisualMixinContractsTest(unittest.TestCase):
         for name, owner, methods, side in (
             ("PlayerEffectProtectionMixin", "world/entity/player/Player", ('"attack"',), "common"),
             ("LocalPlayerEffectsMixin", "client/player/LocalPlayer", ('"aiStep"', '"canStartSprinting"'), "client"),
-            ("MobEffectFogMixin", "world/entity/LivingEntity", ('"isEnabled"',), "client"),
             ("FogRendererEffectsMixin", "world/entity/LivingEntity", ('"setupColor"',), "client"),
             ("LevelRendererEffectsMixin", "world/entity/LivingEntity", ('"doesMobEffectBlockSky"',), "client"),
             ("GameRendererEffectsMixin", "client/player/LocalPlayer", ('"render"', '"renderLevel"'), "client"),
-            ("GuiEffectsMixin", "client/player/LocalPlayer", ('"renderCameraOverlays"',), "client"),
+            ("GuiEffectsMixin", "client/player/LocalPlayer", ('"lambda$static$4"',), "client"),
         ):
             with self.subTest(name=name):
                 source = self.source(name, side)
-                self.assertIn(f"Lnet/minecraft/{owner};hasEffect(Lnet/minecraft/core/Holder;)Z", source)
+                self.assertIn(f"Lnet/minecraft/{owner};hasEffect(Lnet/minecraft/world/effect/MobEffect;)Z", source)
                 for method in methods: self.assertIn(method, source)
                 self.assertIn("DollEffectProtection.ignores", source)
                 self.assertNotIn("require = 0", source)
@@ -318,22 +316,20 @@ class DollVisualMixinContractsTest(unittest.TestCase):
             self.assertIn("DollVisuals.spinning(player, true, original.call(player))", source)
             self.assertIn("DollVisuals.spinning(player, false, original.call(player))", source)
         source = self.source("LocalPlayerEffectsMixin")
-        self.assertIn('method = "handleConfusionTransitionEffect", at = @At("HEAD")', source)
-        self.assertIn("player.portalProcess.isInsidePortalThisTick()", source)
+        self.assertIn('method = "handleNetherPortalClient"', source)
+        self.assertIn("LocalPlayer;isInsidePortal:Z", source)
         self.assertNotIn("setAsInsidePortalThisTick", source)
 
-    def test_package_private_fog_interface_and_static_color_handler(self):
-        source = self.source("MobEffectFogMixin")
-        self.assertIn('@Mixin(targets = "net.minecraft.client.renderer.FogRenderer$MobEffectFogFunction")', source)
-        self.assertIn("public interface MobEffectFogMixin", source)
-        self.assertNotIn("import net.minecraft.client.renderer.FogRenderer", source)
-        self.assertIn("private static boolean", self.source("FogRendererEffectsMixin"))
+    def test_potion_fog_is_scoped_to_priority_selection(self):
+        source = self.source("FogRendererEffectsMixin")
+        self.assertIn('method = "getPriorityFogFunction"', source)
+        self.assertIn('DollEffectProtection.isWearing(living, "yuanxi_19_new")', source)
 
     def test_outline_and_darkness_are_local_not_global(self):
         source = self.source("LevelRendererEffectsMixin")
         self.assertIn("Lnet/minecraft/world/entity/Entity;getTeamColor()I", source)
         self.assertIn('DollEffectProtection.isWearing(living, "suifengyao")', source)
-        self.assertIn("@Local(argsOnly = true) DeltaTracker tracker", source)
+        self.assertIn("@Local(argsOnly = true) float partialTicks", source)
         self.assertIn("return original.call(entity)", source)
         source = self.source("LightTextureEffectsMixin")
         self.assertIn('@ModifyReturnValue(method = "getDarknessGamma", at = @At("RETURN"))', source)

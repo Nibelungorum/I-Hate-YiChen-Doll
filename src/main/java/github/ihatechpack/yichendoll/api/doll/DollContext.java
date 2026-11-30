@@ -13,7 +13,7 @@ public record DollContext(ServerPlayer player, DollRegistery.Doll doll, List<Ite
     }
 
     public ItemStack stack() {
-        return stacks.getFirst();
+        return stacks.get(0);
     }
 
     public int count() {
