@@ -23,7 +23,7 @@
   "tooltip.ihateyichendoll.hold_shift": "按住[%s]查看额外描述",
   "tooltip.ihateyichendoll.effect.howxu": "提供创造飞行与飞行惩罚消除",
   "tooltip.ihateyichendoll.effect.qingjiao": "内部存储的FE将抵消耐久消耗",
-  "tooltip.ihateyichendoll.effect.m_xm_": "ME网络的平均耗能将提供全伤害加成",
+  "tooltip.ihateyichendoll.effect.m_xm_": "佩戴时死亡按保留物品栏规则处理；ME网络的平均耗能将提供全伤害加成",
   "tooltip.ihateyichendoll.effect.budai": "ME网络中每AEKey类型增加1 tick受击无敌",
   "tooltip.ihateyichendoll.effect.budai_see_u": "ME网络中每1个节点增加1%全伤害减免",
   "tooltip.ihateyichendoll.effect.yuanxi_19": "ME网络中每 100M FE存储增加1生命值 | 自动生命值回复",

@@ -1,0 +1,8 @@
+// ./gradlew -I tests/keep-inventory.gradle -PwithoutOptionalIntegrations runGameTestServer
+allprojects {
+    afterEvaluate {
+        sourceSets.main.java.srcDir 'tests/gametest'
+        dependencies.add('localRuntime', 'curse.maven:curios-309927:6529130')
+        runs.gameTestServer.systemProperty 'neoforge.enabledGameTestNamespaces', 'minecraft'
+    }
+}

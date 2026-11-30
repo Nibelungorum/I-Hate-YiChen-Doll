@@ -6,6 +6,9 @@
   "mixins": [
     "common.ItemStackDurabilityMixin",
     "common.PlayerMiningMixin",
+    "common.PlayerKeepInventoryMixin",
+    "common.ServerPlayerKeepInventoryMixin",
+    "compat.CuriosKeepInventoryMixin",
     "common.MaxHealthAttributeMixin",
     "common.PotionOwnershipSaveMixin",
     "common.PotionEffectCloneMixin",
